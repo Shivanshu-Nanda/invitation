@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drinks at Social — Connaught Place</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        slateDark: '#0d1117',
+                        amberGlow: '#f59e0b',
+                        emeraldPop: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom ambient background & smooth transitions */
+        body {
+            background-color: #0b0f17;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(245, 158, 11, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.14) 0%, transparent 40%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(17, 24, 39, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Screen fade transitions */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(16px) scale(0.98);
+            transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Floating cocktail animation */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(1.2deg); }
+        }
+        .float-slow {
+            animation: gentleFloat 4.5s ease-in-out infinite;
+        }
+
+        /* Glowing pulse for Yes button */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(16, 185, 129, 0.45); }
+            50% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.8); }
+        }
+        .yes-glow {
+            animation: pulseGlow 2.4s infinite;
+        }
+
+        /* Runaway button smooth jump */
+        #noBtn {
+            transition: left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.2s ease;
+        }
+
+        /* Confetti canvas overlay */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Toast notification for cheeky No button quips */
+        @keyframes toastPop {
+            0% { opacity: 0; transform: translate(-50%, 10px) scale(0.9); }
+            20% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -8px) scale(0.95); }
+        }
+        .toast-anim {
+            animation: toastPop 1.6s ease forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-100 flex items-center justify-center p-4 sm:p-6 relative">
+
+    <!-- Confetti Canvas for Page 3 -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Cheeky Toast Message -->
+    <div id="quipToast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none">
+        <div class="bg-amber-500 text-slate-950 font-semibold text-sm px-4 py-2 rounded-full shadow-lg shadow-amber-500/30 whitespace-nowrap">
+            Nice try!
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <main class="w-full max-w-md mx-auto relative z-10">
+
+        <!-- ================= PAGE 1: THE INVITATION ================= -->
+        <section id="page1" class="screen active flex-col glass-card rounded-3xl p-7 sm:p-9 text-center relative overflow-hidden">
+            <!-- Decorative corner accent -->
+            <div class="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
+
+            <!-- Small industrial badge -->
+            <div class="inline-flex items-center gap-2 self-center px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-amber-400 text-xs font-medium tracking-wider uppercase mb-6">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                You're Invited
+            </div>
+
+            <!-- Animated Envelope / Cocktail Icon -->
+            <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-amber-500/20 to-emerald-500/20 border border-white/10 flex items-center justify-center float-slow">
+                <svg class="w-10 h-10 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 22h8"></path>
+                    <path d="M12 11v11"></path>
+                    <path d="M19 3l-7 8-7-8h14z"></path>
+                    <path d="M7.5 6h9"></path>
+                </svg>
+            </div>
+
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4 leading-tight">
+                Hey! Long time no catch up…
+            </h1>
+
+            <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-8">
+                Up for some great conversations, loud laughs, and seriously good drinks? I've got the perfect spot in mind.
+            </p>
+
+            <!-- Primary CTA Button -->
+            <button onclick="goToPage(2)" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold text-base shadow-lg shadow-amber-500/25 transition-all duration-200 transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                <span>See the Plan</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                </svg>
+            </button>
+
+            <p class="text-xs text-slate-500 mt-5 tracking-wide uppercase">No flaking allowed • Good vibes only</p>
+        </section>
+
+
+        <!-- ================= PAGE 2: THE PLAN & DECISION ================= -->
+        <section id="page2" class="screen flex-col glass-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+            <!-- Top header -->
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="goToPage(1)" class="text-xs text-slate-400 hover:text-amber-400 transition-colors flex items-center gap-1 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    Back
+                </button>
+                <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold uppercase tracking-wider">
+                    The Master Plan
+                </span>
+            </div>
+
+            <!-- Cocktail Showcase Card (Banarasi Patiala Custom Illustration) -->
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-slate-800/80 via-slate-900/90 to-slate-950 border border-white/10 p-5 mb-5 flex flex-col sm:flex-row items-center gap-5">
+                <!-- Glow behind glass -->
+                <div class="absolute left-6 top-1/2 -translate-y-1/2 w-28 h-28 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none"></div>
+
+                <!-- Bespoke SVG Illustration of Banarasi Patiala (Tall glass, paan leaf, lime, ice, gold/amber hue) -->
+                <div class="relative w-28 h-36 flex-shrink-0 flex items-center justify-center float-slow">
+                    <svg viewBox="0 0 140 180" class="w-full h-full drop-shadow-2xl" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="drinkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#34d399" stop-opacity="0.9" />
+                                <stop offset="45%" stop-color="#10b981" stop-opacity="0.95" />
+                                <stop offset="100%" stop-color="#065f46" stop-opacity="1" />
+                            </linearGradient>
+                            <linearGradient id="glassShine" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35" />
+                                <stop offset="25%" stop-color="#ffffff" stop-opacity="0.05" />
+                                <stop offset="85%" stop-color="#ffffff" stop-opacity="0" />
+                                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.2" />
+                            </linearGradient>
+                            <linearGradient id="paanLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#4ade80" />
+                                <stop offset="100%" stop-color="#15803d" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Straw -->
+                        <line x1="82" y1="18" x2="66" y2="130" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+                        <line x1="82" y1="18" x2="66" y2="130" stroke="#fef3c7" stroke-width="1.5" stroke-dasharray="4 6" stroke-linecap="round" />
+
+                        <!-- Heart-shaped Paan Leaf Garnish -->
+                        <path d="M92 52 C105 22, 128 32, 118 55 C110 72, 92 78, 86 80 C84 74, 82 62, 92 52 Z" fill="url(#paanLeaf)" stroke="#bbf7d0" stroke-width="1.2"/>
+                        <path d="M87 78 Q101 58 112 40" fill="none" stroke="#166534" stroke-width="1.5" stroke-linecap="round"/>
+
+                        <!-- Lime Wheel -->
+                        <circle cx="48" cy="54" r="16" fill="#84cc16" stroke="#ecfccb" stroke-width="2" />
+                        <circle cx="48" cy="54" r="12" fill="#4d7c0f" />
+                        <line x1="48" y1="42" x2="48" y2="66" stroke="#ecfccb" stroke-width="1.2" />
+                        <line x1="36" y1="54" x2="60" y2="54" stroke="#ecfccb" stroke-width="1.2" />
+                        <line x1="40" y1="46" x2="56" y2="62" stroke="#ecfccb" stroke-width="1.2" />
+                        <line x1="56" y1="46" x2="40" y2="62" stroke="#ecfccb" stroke-width="1.2" />
+
+                        <!-- Tall Patiala Glass Body -->
+                        <path d="M38 56 L102 56 L92 158 C91 164, 86 168, 79 168 L61 168 C54 168, 49 164, 48 158 Z" fill="url(#drinkGrad)" />
+
+                        <!-- Ice Cubes inside -->
+                        <rect x="50" y="72" width="18" height="18" rx="4" transform="rotate(-12 59 81)" fill="#ffffff" fill-opacity="0.32" stroke="#a7f3d0" stroke-width="1"/>
+                        <rect x="70" y="88" width="20" height="20" rx="4" transform="rotate(15 80 98)" fill="#ffffff" fill-opacity="0.28" stroke="#a7f3d0" stroke-width="1"/>
+                        <rect x="54" y="114" width="18" height="18" rx="4" transform="rotate(8 63 123)" fill="#ffffff" fill-opacity="0.25" stroke="#a7f3d0" stroke-width="1"/>
+
+                        <!-- Rose petals / gulkand garnish dots -->
+                        <ellipse cx="62" cy="64" rx="5" ry="2.5" fill="#fb7185" opacity="0.9"/>
+                        <ellipse cx="78" cy="66" rx="4" ry="2" fill="#f43f5e" opacity="0.85"/>
+                        <circle cx="70" cy="62" r="2" fill="#fde047"/>
+
+                        <!-- Glass Overlay & Rim -->
+                        <path d="M38 56 L102 56 L92 158 C91 164, 86 168, 79 168 L61 168 C54 168, 49 164, 48 158 Z" fill="url(#glassShine)" stroke="#e2e8f0" stroke-width="2" stroke-opacity="0.55" />
+                        <ellipse cx="70" cy="56" rx="32" ry="5" fill="none" stroke="#f8fafc" stroke-width="1.5" stroke-opacity="0.6"/>
+                        
+                        <!-- Heavy Glass Base -->
+                        <path d="M49 156 L91 156 L90 162 C89 166, 85 168, 79 168 L61 168 C55 168, 51 166, 50 162 Z" fill="#ffffff" fill-opacity="0.25"/>
+                    </svg>
+                </div>
+
+                <!-- Drink Info -->
+                <div class="text-center sm:text-left">
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-1">
+                        ★ Social Special
+                    </span>
+                    <h2 class="font-serif text-2xl font-bold text-white leading-tight mb-1.5">
+                        Banarasi Patiala
+                    </h2>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        The iconic paan-infused powerhouse served tall & chilled. Because you deserve a proper Delhi classic.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Location & Time Details -->
+            <div class="space-y-3 mb-6">
+                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wider font-medium">Location</p>
+                        <p class="text-sm sm:text-base font-bold text-white">SOCIAL, Connaught Place</p>
+                        <p class="text-xs text-slate-400">New Delhi</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wider font-medium">When</p>
+                        <p class="text-sm sm:text-base font-semibold text-white">Whenever you're free this week!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question -->
+            <p class="text-center font-serif text-xl text-white mb-4">
+                So, what do you say?
+            </p>
+
+            <!-- Decision Arena (No button dodges inside/around here) -->
+            <div id="decisionArena" class="relative flex items-center justify-center gap-4 min-h-[110px] rounded-2xl bg-slate-950/40 border border-white/5 p-4">
+                <!-- YES Button -->
+                <button id="yesBtn" onclick="acceptInvite()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold text-base yes-glow transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer z-10">
+                    Yes! Let's go 🥂
+                </button>
+
+                <!-- NO Button (Impossible to click!) -->
+                <button id="noBtn" type="button" class="px-6 py-3.5 rounded-2xl bg-slate-800 border border-slate-600 text-slate-300 font-semibold text-base select-none cursor-not-allowed z-20">
+                    No
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= PAGE 3: CONGRATULATIONS ================= -->
+        <section id="page3" class="screen flex-col glass-card rounded-3xl p-7 sm:p-9 text-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-transparent to-amber-500/10 pointer-events-none"></div>
+
+            <!-- Celebration Badge -->
+            <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-gradient-to-br from-emerald-400 to-amber-400 flex items-center justify-center text-4xl shadow-xl shadow-emerald-500/30 float-slow">
+                🎉
+            </div>
+
+            <span class="inline-block text-xs font-bold uppercase tracking-widest text-emerald-400 mb-2">
+                It's Official
+            </span>
+
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-white mb-3 leading-tight">
+                Congratulations!<br>Drinks are locked in!
+            </h1>
+
+            <p class="text-slate-300 text-sm sm:text-base mb-6">
+                Knew you wouldn't say no to a good evening. Get ready for the best catch-up in CP!
+            </p>
+
+            <!-- Recap Ticket -->
+            <div class="rounded-2xl bg-slate-950/60 border border-dashed border-amber-500/40 p-5 mb-7 text-left space-y-3">
+                <div class="flex justify-between items-center border-b border-white/10 pb-2.5">
+                    <span class="text-xs uppercase tracking-wider text-slate-400">Spot</span>
+                    <span class="text-sm font-bold text-white">SOCIAL, Connaught Place</span>
+                </div>
+                <div class="flex justify-between items-center border-b border-white/10 pb-2.5">
+                    <span class="text-xs uppercase tracking-wider text-slate-400">Drink</span>
+                    <span class="text-sm font-bold text-emerald-400">Banarasi Patiala 🍹</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-xs uppercase tracking-wider text-slate-400">Vibe</span>
+                    <span class="text-sm font-semibold text-amber-400">10/10 Guaranteed</span>
+                </div>
+            </div>
+
+            <!-- Replay Button -->
+            <button onclick="resetApp()" class="w-full py-3.5 px-6 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition-all duration-200 cursor-pointer flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Replay Invite
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        /* ---------------- Screen Navigation ---------------- */
+        function goToPage(pageNum) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(s => s.classList.remove('active'));
+
+            const target = document.getElementById(`page${pageNum}`);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            // Reset the runaway No button position when entering Page 2
+            if (pageNum === 2) {
+                resetNoButton();
+            }
+        }
+
+        function acceptInvite() {
+            goToPage(3);
+            launchConfetti();
+        }
+
+        function resetApp() {
+            stopConfetti();
+            goToPage(1);
+        }
+
+        /* ---------------- Impossible "No" Button Logic ---------------- */
+        const noBtn = document.getElementById('noBtn');
+        const arena = document.getElementById('decisionArena');
+        const quipToast = document.getElementById('quipToast');
+
+        const cheekyQuips = [
+            "Nice try! 😉",
+            "Not an option!",
+            "Come on, it's Banarasi Patiala!",
+            "Oops, too slow!",
+            "Just hit Yes already!",
+            "Error 404: 'No' not found",
+            "CP is calling! 🍹"
+        ];
+        let quipIndex = 0;
+
+        function resetNoButton() {
+            noBtn.style.position = 'static';
+            noBtn.style.left = '';
+            noBtn.style.top = '';
+            noBtn.style.transform = 'scale(1)';
+            noBtn.textContent = 'No';
+        }
+
+        function dodgeNoButton(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            // Make button absolute inside the arena so it can jump freely
+            const arenaRect = arena.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+
+            const padding = 10;
+            const maxX = Math.max(padding, arenaRect.width - btnRect.width - padding);
+            const maxY = Math.max(padding, arenaRect.height - btnRect.height - padding);
+
+            // Pick a random spot inside the arena
+            const randomX = Math.floor(Math.random() * (maxX - padding + 1)) + padding;
+            const randomY = Math.floor(Math.random() * (maxY - padding + 1)) + padding;
+
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+            noBtn.style.transform = `rotate(${Math.floor(Math.random() * 14 - 7)}deg) scale(0.95)`;
+
+            // Show playful toast message
+            const message = cheekyQuips[quipIndex % cheekyQuips.length];
+            quipIndex++;
+            showToast(message);
+        }
+
+        function showToast(text) {
+            const inner = quipToast.querySelector('div');
+            inner.textContent = text;
+            quipToast.classList.remove('hidden');
+            quipToast.classList.remove('toast-anim');
+            // Trigger reflow to restart animation
+            void quipToast.offsetWidth;
+            quipToast.classList.add('toast-anim');
+        }
+
+        // Trigger dodge on mouse hover, pointer enter, touch start, and click fallback
+        noBtn.addEventListener('mouseenter', dodgeNoButton);
+        noBtn.addEventListener('pointerenter', dodgeNoButton);
+        noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+        noBtn.addEventListener('click', dodgeNoButton);
+
+        /* ---------------- Confetti Animation (Canvas) ---------------- */
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        let confettiPieces = [];
+        let animationFrameId = null;
+        let isConfettiActive = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const confettiColors = ['#f59e0b', '#10b981', '#fbbf24', '#34d399', '#ffffff', '#fb7185'];
+
+        function createConfettiPiece() {
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height,
+                size: Math.random() * 8 + 5,
+                color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                speedY: Math.random() * 3.5 + 2.2,
+                speedX: Math.random() * 2 - 1,
+                rotation: Math.random() * 360,
+                rotationSpeed: Math.random() * 6 - 3
+            };
+        }
+
+        function launchConfetti() {
+            isConfettiActive = true;
+            confettiPieces = Array.from({ length: 130 }, createConfettiPiece);
+            if (!animationFrameId) {
+                animateConfetti();
+            }
+        }
+
+        function stopConfetti() {
+            isConfettiActive = false;
+            confettiPieces = [];
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+        }
+
+        function animateConfetti() {
+            if (!isConfettiActive) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            confettiPieces.forEach((p, idx) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+
+                // Recycle pieces at the top
+                if (p.y > canvas.height + 20) {
+                    confettiPieces[idx] = {
+                        ...createConfettiPiece(),
+                        y: -15
+                    };
+                }
+            });
+
+            animationFrameId = requestAnimationFrame(animateConfetti);
+        }
+    </script>
+</body>
+</html>
